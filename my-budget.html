@@ -1,0 +1,2008 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#fafbfc">
+<title>ميزانيتي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#f4f4f4;--card:#ffffff;--card2:#ececec;--border:#ddd;--text:#1a1a1a;--text2:#555;--text3:#888;--green:#1a1a1a;--green-bg:#f4f4f4;--green-l:#e0e0e0;--blue:#1a1a1a;--blue-bg:#f4f4f4;--blue-l:#e0e0e0;--purple:#1a1a1a;--purple-bg:#f4f4f4;--purple-l:#e0e0e0;--red:#1a1a1a;--red-bg:#f4f4f4;--red-l:#e0e0e0;--amber:#1a1a1a;--amber-bg:#f4f4f4;--amber-l:#e0e0e0;--teal:#1a1a1a;--teal-bg:#f4f4f4}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden}
+input[type=number]{font-family:'Cairo',sans-serif}
+input[type=number]::-webkit-inner-spin-button{opacity:1}
+textarea{font-family:'Cairo',sans-serif}
+.app{max-width:560px;margin:0 auto;padding:16px 12px 100px}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.header h1{font-size:22px;font-weight:800;letter-spacing:-0.5px}
+.save-badge{font-size:11px;color:var(--text3);transition:color 0.3s}
+.save-badge.on{color:var(--text);font-weight:600}
+
+/* Bottom Nav */
+.bnav{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,0.96);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--border);display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom,0)}
+.bnav button{flex:1;padding:10px 4px 8px;border:none;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:56px;justify-content:center}
+.bnav button svg{transition:all 0.2s}
+.bnav button span{font-size:10px;font-family:'Cairo',sans-serif;font-weight:400;color:var(--text3)}
+.bnav button.active svg{stroke:var(--text)}
+.bnav button.active span{font-weight:700;color:var(--text)}
+.bnav button.active::after{content:'';display:block;width:20px;height:3px;border-radius:2px;background:var(--text);margin-top:2px}
+
+/* Cards */
+.card{background:var(--card);border-radius:16px;padding:18px 20px;margin-bottom:10px;border-right:4px solid transparent}
+.card.br-green{border-right-color:#1a1a1a}
+.card.br-blue{border-right-color:#888}
+.card.br-purple{border-right-color:#555}
+.card.br-red{border-right-color:#aaa}
+.card.br-amber{border-right-color:#ccc}
+.card.bg-green{background:var(--card)}
+.card.bg-blue{background:var(--card)}
+.card.bg-purple{background:var(--card)}
+.card.bg-amber{background:var(--card)}
+.card.bg-teal{background:var(--card)}
+
+/* Section headers */
+.sh{font-size:14px;font-weight:700;color:var(--text);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.sh svg{flex-shrink:0}
+
+/* Inputs */
+.inp-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0}
+.inp-row label{font-size:13px;flex:1;display:flex;align-items:center;gap:8px}
+.inp-row label svg{flex-shrink:0;color:var(--text3)}
+.inp-row input[type=number]{width:88px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--border);font-size:15px;font-weight:600;text-align:left;direction:ltr;background:#fff;outline:none;transition:border-color 0.2s}
+.inp-row input[type=number]:focus{border-color:var(--blue)}
+.inp-row.green input[type=number]{border-color:var(--green-l);background:var(--green-bg)}
+
+/* Editable list items */
+.list-item{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.list-item input[type=text]{flex:1;border:none;background:transparent;font-size:13px;outline:none;padding:8px 0;font-family:'Cairo',sans-serif}
+.list-item input[type=number]{width:75px;padding:8px 10px;border-radius:10px;border:1.5px solid var(--border);font-size:14px;font-weight:600;text-align:left;direction:ltr;background:#fff;font-family:'Cairo',sans-serif}
+.list-item .rm{background:none;border:none;color:var(--text3);cursor:pointer;padding:4px;border-radius:8px;display:flex}
+.list-item .rm:hover{background:var(--red-bg);color:var(--red)}
+
+/* Add button */
+.add-btn{background:none;border:1.5px dashed var(--border);border-radius:12px;padding:10px;font-size:12px;cursor:pointer;width:100%;margin-top:4px;font-family:'Cairo',sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;color:var(--text2);transition:all 0.2s}
+.add-btn:hover{border-color:var(--text3);color:var(--text)}
+
+/* Progress bar */
+.pbar{height:12px;background:var(--card2);border-radius:12px;overflow:hidden;position:relative}
+.pbar .fill{height:100%;border-radius:12px;transition:width 0.5s}
+.pbar .lbl{position:absolute;top:50%;right:8px;transform:translateY(-50%);font-size:9px;font-weight:700;color:#fff}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stats.tri{grid-template-columns:1fr 1fr 1fr}
+.stat{background:var(--card2);border-radius:14px;padding:14px 16px}
+.stat .sl{font-size:11px;color:var(--text3)}
+.stat .sv{font-size:20px;font-weight:700;direction:ltr;text-align:right;margin:2px 0}
+.stat .ss{font-size:11px;color:var(--text3)}
+.stat.sm .sv{font-size:17px}
+.stat.sm{padding:12px 14px}
+
+/* Distribution bar */
+.dbar{height:22px;border-radius:12px;overflow:hidden;display:flex;margin:10px 0}
+.dbar>div{height:100%;transition:width 0.3s}
+
+/* Diff rows */
+.diff{display:grid;grid-template-columns:1fr 58px 58px 52px;align-items:center;padding:9px 12px;background:var(--card2);border-radius:10px;margin-bottom:3px;font-size:12px}
+.diff .dv{direction:ltr;text-align:left;font-family:'Cairo',sans-serif}
+
+/* Alert */
+.alert{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;margin-bottom:6px;font-size:13px;line-height:1.8}
+.alert svg{flex-shrink:0;margin-top:4px}
+
+/* Month pills */
+.mpills{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px;padding-bottom:6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.mpills::-webkit-scrollbar{display:none}
+.mpills button{padding:10px 16px;border-radius:12px;border:none;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;min-height:44px;font-family:'Cairo',sans-serif;transition:all 0.2s}
+.mpills button.active{background:var(--text);color:#fff}
+.mpills button:not(.active){background:var(--card2);color:var(--text3)}
+
+/* Expand button */
+.expand-btn{width:100%;padding:14px 18px;border-radius:14px;border:1.5px solid var(--border);background:#fff;font-size:14px;font-weight:600;cursor:pointer;color:var(--text2);font-family:'Cairo',sans-serif;display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+
+/* Action button */
+.action-btn{width:100%;padding:16px;border-radius:14px;border:none;font-size:14px;font-weight:700;cursor:pointer;margin-top:12px;min-height:50px;font-family:'Cairo',sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity 0.2s}
+.action-btn:active{opacity:0.8}
+
+/* Range */
+input[type=range]{-webkit-appearance:none;height:6px;border-radius:3px;background:var(--border);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--text);cursor:pointer;border:3px solid var(--card);box-shadow:0 1px 4px rgba(0,0,0,0.15)}
+
+/* Quarter group */
+.qtr-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.qtr-summary{background:var(--card2);border-radius:14px;padding:14px 16px;margin-bottom:6px}
+.qtr-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;font-size:12px;text-align:center}
+
+/* Responsive */
+@media(min-width:768px){
+  .app{max-width:900px;padding:32px 40px 40px}
+  .bnav{display:none}
+  .desktop-nav{display:flex!important}
+  .header{margin-bottom:24px}
+  .header h1{font-size:26px}
+  .stats{gap:12px}
+  .stats.tri{gap:12px}
+  .stat{padding:20px 22px}
+  .stat .sv{font-size:24px}
+  .stat.sm{padding:16px 18px}
+  .stat.sm .sv{font-size:20px}
+  .card{padding:22px 26px;margin-bottom:12px;border-radius:18px}
+  .inp-row{padding:10px 0}
+  .inp-row input[type=number]{width:100px;padding:12px 14px;font-size:16px}
+  .list-item input[type=number]{width:85px;padding:10px 12px}
+  .list-item input[type=text]{font-size:14px}
+  .sh{font-size:15px;margin-bottom:12px}
+  .diff{font-size:13px;padding:10px 14px}
+  .mpills button{padding:12px 22px;font-size:13px}
+  .alert{font-size:14px;padding:14px 18px}
+  .action-btn{padding:18px;font-size:15px;max-width:400px;margin-left:auto;margin-right:auto}
+  .expand-btn{font-size:15px;padding:16px 22px}
+  .add-btn{padding:12px;font-size:13px}
+  .pbar{height:14px}
+  .dbar{height:26px}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .two-col>.card{margin-bottom:0}
+  .qtr-summary{padding:18px 22px}
+}
+@media(min-width:1100px){
+  .app{max-width:1060px;padding:40px 60px 40px}
+  .two-col{gap:16px}
+  .stats{gap:16px}
+  .card{padding:24px 28px}
+}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#0e0e0e;--card:#1a1a1a;--card2:#212121;--border:#2e2e2e;--text:#e0e0e0;--text2:#aaa;--text3:#666;--green:#e0e0e0;--green-bg:#161616;--green-l:#252525;--blue:#e0e0e0;--blue-bg:#161616;--blue-l:#252525;--purple:#e0e0e0;--purple-bg:#161616;--purple-l:#252525;--red:#e0e0e0;--red-bg:#161616;--red-l:#252525;--amber:#e0e0e0;--amber-bg:#161616;--amber-l:#252525;--teal:#e0e0e0;--teal-bg:#161616}
+  .bnav{background:rgba(14,14,14,0.96);border-top-color:var(--border)}
+  .card.br-green{border-right-color:#e0e0e0}
+  .card.br-blue{border-right-color:#888}
+  .card.br-purple{border-right-color:#aaa}
+  .card.br-red{border-right-color:#666}
+  .card.br-amber{border-right-color:#555}
+  .inp-row input[type=number]{background:var(--card2);color:var(--text);border-color:var(--border)}
+  .list-item input[type=number]{background:var(--card2);color:var(--text);border-color:var(--border)}
+  .list-item input[type=text]{color:var(--text)}
+  textarea{background:var(--card2);color:var(--text);border-color:var(--border)}
+  .add-btn{color:var(--text2);border-color:var(--border)}
+  .expand-btn{background:var(--card);color:var(--text2);border-color:var(--border)}
+  input[type=range]{background:var(--border)}
+}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script>
+// ─── Firebase Config ───
+// ⚠️ REPLACE with your Firebase project config from Firebase Console
+var firebaseConfig = {
+  apiKey: "AIzaSyBxCG0hR9bI-EDbdLjNeYf1FcyaHgGwmIE",
+  authDomain: "my-budget-46.firebaseapp.com",
+  projectId: "my-budget-46",
+  storageBucket: "my-budget-46.firebasestorage.app",
+  messagingSenderId: "129441569649",
+  appId: "1:129441569649:web:e0023fed6d90d0a44174d0"
+};
+
+firebase.initializeApp(firebaseConfig);
+var db = firebase.firestore();
+var auth = firebase.auth();
+
+// ─── Firebase Sync Layer ───
+var FB = {
+  uid: null,
+  
+  // Save to Firestore
+  save: function(key, data) {
+    if (!this.uid) return Promise.resolve();
+    return db.collection('users').doc(this.uid).collection('budget').doc(key)
+      .set({ data: JSON.stringify(data), updated: firebase.firestore.FieldValue.serverTimestamp() })
+      .catch(function(e) { console.error('Firebase save error:', e); });
+  },
+  
+  // Load from Firestore
+  load: function(key) {
+    if (!this.uid) return Promise.resolve(null);
+    return db.collection('users').doc(this.uid).collection('budget').doc(key)
+      .get()
+      .then(function(doc) {
+        if (doc.exists && doc.data().data) return JSON.parse(doc.data().data);
+        return null;
+      })
+      .catch(function(e) { console.error('Firebase load error:', e); return null; });
+  },
+  
+  // Load all months
+  loadMonths: function() {
+    if (!this.uid) return Promise.resolve({});
+    return db.collection('users').doc(this.uid).collection('budget').doc('months')
+      .get()
+      .then(function(doc) {
+        if (doc.exists && doc.data().data) return JSON.parse(doc.data().data);
+        return {};
+      })
+      .catch(function(e) { console.error('Firebase loadMonths error:', e); return {}; });
+  },
+  
+  // Sign in with Google
+  signInGoogle: function() {
+    var provider = new firebase.auth.GoogleAuthProvider();
+    return auth.signInWithPopup(provider);
+  },
+  
+  // Sign out
+  signOut: function() {
+    return auth.signOut();
+  }
+};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script>
+const {
+  useState,
+  useEffect,
+  useCallback
+} = React;
+
+// ─── Icons (flat SVG) ───
+const I = ({
+  d,
+  size = 18,
+  color = "currentColor",
+  sw = 1.8
+}) => /*#__PURE__*/React.createElement("svg", {
+  width: size,
+  height: size,
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: color,
+  strokeWidth: sw,
+  strokeLinecap: "round",
+  strokeLinejoin: "round"
+}, /*#__PURE__*/React.createElement("path", {
+  d: d
+}));
+const Icons = {
+  dashboard: d => /*#__PURE__*/React.createElement(I, {
+    d: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
+    ...d
+  }),
+  file: d => /*#__PURE__*/React.createElement(I, {
+    d: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8M10 9H8",
+    ...d
+  }),
+  pen: d => /*#__PURE__*/React.createElement(I, {
+    d: "M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5ZM15 5l4 4",
+    ...d
+  }),
+  trend: d => /*#__PURE__*/React.createElement(I, {
+    d: "m22 7-8.5 8.5-5-5L2 17",
+    ...d
+  }),
+  shield: d => /*#__PURE__*/React.createElement(I, {
+    d: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z",
+    ...d
+  }),
+  briefcase: d => /*#__PURE__*/React.createElement(I, {
+    d: "M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2zM16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16",
+    ...d
+  }),
+  wallet: d => /*#__PURE__*/React.createElement(I, {
+    d: "M21 12V7H5a2 2 0 0 1 0-4h14v4M3 5v14a2 2 0 0 0 2 2h16v-5M18 12a1 1 0 1 0 0 2 1 1 0 0 0 0-2z",
+    ...d
+  }),
+  wrench: d => /*#__PURE__*/React.createElement(I, {
+    d: "M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z",
+    ...d
+  }),
+  receipt: d => /*#__PURE__*/React.createElement(I, {
+    d: "M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1ZM16 8H8M16 12H8M14 16H8",
+    ...d
+  }),
+  utensils: d => /*#__PURE__*/React.createElement(I, {
+    d: "M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7",
+    ...d
+  }),
+  fuel: d => /*#__PURE__*/React.createElement(I, {
+    d: "M3 22V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v17M13 10h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2h0a2 2 0 0 0 2-2V8.5L18.5 5M7 10h4",
+    ...d
+  }),
+  bell: d => /*#__PURE__*/React.createElement(I, {
+    d: "M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0",
+    ...d
+  }),
+  clock: d => /*#__PURE__*/React.createElement(I, {
+    d: "M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10zM12 6v6l4 2",
+    ...d
+  }),
+  sparkle: d => /*#__PURE__*/React.createElement(I, {
+    d: "m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275Z",
+    ...d
+  }),
+  plus: d => /*#__PURE__*/React.createElement(I, {
+    d: "M12 5v14M5 12h14",
+    ...d
+  }),
+  x: d => /*#__PURE__*/React.createElement(I, {
+    d: "M18 6 6 18M6 6l12 12",
+    ...d
+  }),
+  check: d => /*#__PURE__*/React.createElement(I, {
+    d: "M20 6 9 17l-5-5",
+    ...d
+  }),
+  alert: d => /*#__PURE__*/React.createElement(I, {
+    d: "M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10zM12 8v4M12 16h.01",
+    ...d
+  }),
+  arrowDown: d => /*#__PURE__*/React.createElement(I, {
+    d: "M12 5v14M19 12l-7 7-7-7",
+    ...d
+  }),
+  chevDown: d => /*#__PURE__*/React.createElement(I, {
+    d: "m6 9 6 6 6-6",
+    ...d
+  }),
+  chevUp: d => /*#__PURE__*/React.createElement(I, {
+    d: "m18 15-6-6-6 6",
+    ...d
+  }),
+  target: d => /*#__PURE__*/React.createElement(I, {
+    d: "M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10zM12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
+    ...d
+  }),
+  percent: d => /*#__PURE__*/React.createElement(I, {
+    d: "M19 5 5 19M6.5 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM17.5 20a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
+    ...d
+  }),
+  gift: d => /*#__PURE__*/React.createElement(I, {
+    d: "M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z",
+    ...d
+  }),
+  card: d => /*#__PURE__*/React.createElement(I, {
+    d: "M1 5a2 2 0 0 1 2-2h18a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2ZM1 10h22",
+    ...d
+  }),
+  dollar: d => /*#__PURE__*/React.createElement(I, {
+    d: "M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6",
+    ...d
+  }),
+  bank: d => /*#__PURE__*/React.createElement(I, {
+    d: "M3 22h18M6 18V9M10 18V9M14 18V9M18 18V9M3 6l9-4 9 4",
+    ...d
+  })
+};
+
+// ─── Helpers ───
+const r10 = n => Math.ceil(n / 10) * 10;
+const fmt = n => new Intl.NumberFormat("en-US").format(Math.round(n));
+const pc = (a, b) => b > 0 ? Math.round(a / b * 100) : 0;
+const MO = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+const QN = ["Q1 يناير \u2013 مارس", "Q2 أبريل \u2013 يونيو", "Q3 يوليو \u2013 سبتمبر", "Q4 أكتوبر \u2013 ديسمبر"];
+const ml = k => {
+  const [y, m] = k.split("-");
+  return `${MO[parseInt(m) - 1]} ${y}`;
+};
+const nk = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+};
+const DP = {
+  salary: 13600,
+  agencySalary: 3600,
+  clientSafe: 6400,
+  bizTools: [{
+    n: "Claude",
+    a: 1180
+  }, {
+    n: "Adobe",
+    a: 930
+  }, {
+    n: "Behance",
+    a: 330
+  }, {
+    n: "ChatGPT",
+    a: 230
+  }, {
+    n: "Canva",
+    a: 130
+  }],
+  obligations: [{
+    n: "فودافون ريد",
+    a: 1600
+  }, {
+    n: "قسط قرض الشقة",
+    a: 1250
+  }, {
+    n: "فاتورة كهرباء",
+    a: 1100
+  }, {
+    n: "قسطين آخرين",
+    a: 1000
+  }, {
+    n: "مصروف الزوجة",
+    a: 700
+  }, {
+    n: "قسط مؤقت",
+    a: 300,
+    exp: 3
+  }, {
+    n: "YouTube Premium",
+    a: 100
+  }, {
+    n: "Uber One",
+    a: 90
+  }, {
+    n: "Google One",
+    a: 60
+  }],
+  food: 3500,
+  transport: 1200,
+  invest: 600,
+  ePct: 55
+};
+const DT = {
+  eb: 0,
+  pv: 20000,
+  bb: 0
+};
+const emptyM = pl => ({
+  sa: pl.salary,
+  ba: 0,
+  cg: 0,
+  fc: 0,
+  bta: pl.bizTools.reduce((s, t) => s + t.a, 0),
+  oa: pl.obligations.reduce((s, o) => s + o.a, 0),
+  fa: pl.food,
+  ta: pl.transport,
+  sva: 0,
+  ia: pl.invest || 600,
+  da: 0,
+  notes: "",
+  closed: false
+});
+function calcP(pl) {
+  const tb = pl.bizTools.reduce((s, t) => s + t.a, 0),
+    bt = pl.agencySalary || 0,
+    safeMax = Math.max(0, pl.clientSafe - tb),
+    ti = pl.salary + bt,
+    to = pl.obligations.reduce((s, o) => s + o.a, 0),
+    es = r10(pl.food) + r10(pl.transport),
+    iv = pl.invest || 0,
+    aa = ti - to - es - iv,
+    sv = r10(Math.max(0, aa * (pl.ePct / 100))),
+    ds = Math.max(0, aa - sv),
+    eg = r10((to - iv + es) * 6);
+  return {
+    tb,
+    bt,
+    ti,
+    to,
+    es,
+    aa,
+    sv,
+    ds,
+    iv,
+    tsi: sv + iv,
+    eg
+  };
+}
+const calcMI = m => m.sa + m.ba + Math.max(0, m.cg - m.fc - m.bta);
+function ls(k, v) {
+  try {
+    if (v === undefined) return JSON.parse(localStorage.getItem(k));
+    localStorage.setItem(k, JSON.stringify(v));
+  } catch {
+    return null;
+  }
+}
+
+// ─── Components ───
+function ProgressBar({
+  value,
+  max,
+  color
+}) {
+  const pv = Math.min(100, pc(value, max));
+  return /*#__PURE__*/React.createElement("div", {
+    className: "pbar"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "fill",
+    style: {
+      width: `${pv}%`,
+      background: color || 'var(--green)'
+    }
+  }), pv > 12 && /*#__PURE__*/React.createElement("span", {
+    className: "lbl"
+  }, pv, "%"));
+}
+function InpRow({
+  label,
+  icon,
+  value,
+  onChange,
+  step = 50,
+  green
+}) {
+  const Ic = icon;
+  return /*#__PURE__*/React.createElement("div", {
+    className: `inp-row${green ? ' green' : ''}`
+  }, /*#__PURE__*/React.createElement("label", null, Ic && /*#__PURE__*/React.createElement(Ic, {
+    size: 15,
+    sw: 1.6
+  }), label), /*#__PURE__*/React.createElement("input", {
+    type: "number",
+    value: value,
+    onChange: e => onChange(Math.max(0, +e.target.value)),
+    step: step
+  }));
+}
+function StatCard({
+  label,
+  value,
+  sub,
+  className
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    className: `stat${className ? ' ' + className : ''}`
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "sl"
+  }, label), /*#__PURE__*/React.createElement("div", {
+    className: "sv"
+  }, value), sub && /*#__PURE__*/React.createElement("div", {
+    className: "ss"
+  }, sub));
+}
+function DiffRow({
+  label,
+  planned,
+  actual,
+  reverse
+}) {
+  const d = actual - planned;
+  const g = reverse ? d <= 0 : d >= 0;
+  return /*#__PURE__*/React.createElement("div", {
+    className: "diff"
+  }, /*#__PURE__*/React.createElement("span", null, label), /*#__PURE__*/React.createElement("span", {
+    className: "dv",
+    style: {
+      color: 'var(--text3)'
+    }
+  }, fmt(planned)), /*#__PURE__*/React.createElement("span", {
+    className: "dv",
+    style: {
+      fontWeight: 600
+    }
+  }, fmt(actual)), /*#__PURE__*/React.createElement("span", {
+    className: "dv",
+    style: {
+      fontWeight: 600,
+      fontSize: 11,
+      color: d === 0 ? 'var(--text3)' : g ? 'var(--green)' : 'var(--red)'
+    }
+  }, d === 0 ? '\u2014' : (d > 0 ? '+' : '') + fmt(d)));
+}
+function Step({
+  num,
+  text,
+  color
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 10,
+      padding: '6px 0',
+      alignItems: 'flex-start'
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      background: color,
+      color: '#fff',
+      width: 24,
+      height: 24,
+      borderRadius: '50%',
+      display: 'inline-flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      fontSize: 11,
+      fontWeight: 700,
+      flexShrink: 0,
+      marginTop: 3
+    }
+  }, num), /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: 'var(--text2)',
+      lineHeight: 1.9,
+      fontSize: 13
+    }
+  }, text));
+}
+
+// ─── Main App ───
+
+// ─── Smart Advisory Engine ───
+function getAdvice(plan, P, cm, mI, mS, mSp, mB, tr, months) {
+  var tips = [];
+  var now = new Date();
+  var dayOfMonth = now.getDate();
+  var daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  var daysLeft = daysInMonth - dayOfMonth;
+  var dailyBudget = daysLeft > 0 ? Math.max(0, Math.round((mI - mSp - mS) / daysLeft)) : 0;
+  
+  // ─── Spending alerts ───
+  if (mI > 0 && cm.da > P.ds) {
+    var over = cm.da - P.ds;
+    tips.push({type:'warn', text:'صرفت ' + fmt(over) + ' رفاهية فوق الخطة. حاول تعوّض باقي الشهر.'});
+  }
+  if (mI > 0 && cm.fa > r10(plan.food) * 1.15) {
+    tips.push({type:'warn', text:'الأكل تعدى الخطة بـ ' + fmt(cm.fa - r10(plan.food)) + '. شوف لو تقدر تقلل باقي الأسبوع.'});
+  }
+  
+  // ─── Savings guidance ───
+  if (mI > 0 && cm.sva === 0 && dayOfMonth > 5) {
+    tips.push({type:'action', text:'لسه ما حوّلتش للادخار الشهر ده. حوّل ' + fmt(P.sv) + ' لحساب الـ 16% دلوقتي.'});
+  }
+  if (mI > 0 && cm.sva > 0 && cm.sva < P.sv) {
+    tips.push({type:'info', text:'ادخرت ' + fmt(cm.sva) + ' من ' + fmt(P.sv) + ' المخطط. فاضل ' + fmt(P.sv - cm.sva) + '.'});
+  }
+  if (mI > 0 && cm.ia === 0 && dayOfMonth > 5) {
+    tips.push({type:'action', text:'لسه ما حوّلتش للبورصة. حوّل ' + fmt(P.iv) + ' عشان ما تأخرش.'});
+  }
+  
+  // ─── Emergency fund milestones ───
+  var epct = P.eg > 0 ? Math.round(tr.eb / P.eg * 100) : 0;
+  if (epct >= 100) {
+    tips.push({type:'success', text:'شبكة الأمان اكتملت! الـ ' + fmt(P.sv) + ' اللي كانت رايحة الطوارئ ممكن تحوّلها: ' + fmt(r10(P.sv * 0.6)) + ' للبورصة + ' + fmt(r10(P.sv * 0.3)) + ' ادخار إضافي + ' + fmt(P.sv - r10(P.sv * 0.6) - r10(P.sv * 0.3)) + ' ليك.'});
+  } else if (epct >= 75) {
+    tips.push({type:'success', text:'شبكة الأمان وصلت ' + epct + '%. فاضل شوية وتكمل. ما توقفش دلوقتي.'});
+  } else if (epct >= 50) {
+    tips.push({type:'info', text:'شبكة الأمان في النص. كمّل بنفس الوتيرة وهتخلص في ~' + Math.ceil((P.eg - tr.eb) / Math.max(1, P.sv)) + ' شهر.'});
+  } else if (epct >= 25) {
+    tips.push({type:'info', text:'ربع شبكة الأمان اكتمل (' + fmt(tr.eb) + '). كل شهر بيقرّبك.'});
+  }
+  
+  // ─── Interest growth ───
+  var monthlyInterest = r10(tr.eb * 0.16 / 12);
+  if (monthlyInterest > 100) {
+    tips.push({type:'info', text:'حساب الـ 16% بيولدلك ' + fmt(monthlyInterest) + ' فوايد الشهر ده. في السنة ~' + fmt(monthlyInterest * 12) + '.'});
+  }
+  
+  // ─── Bonus month detection ───
+  if (cm.cg > 0) {
+    var clientNet = cm.cg - cm.fc;
+    if (clientNet > plan.clientSafe * 1.3) {
+      var surplus = clientNet - plan.clientSafe;
+      tips.push({type:'action', text:'شهر bonus! دخل العملاء (' + fmt(clientNet) + ') أعلى من الخط الآمن. الفائض ' + fmt(surplus) + ' وزّعه: ' + fmt(r10(surplus * 0.7)) + ' شبكة أمان + ' + fmt(r10(surplus * 0.2)) + ' بورصة + ' + fmt(surplus - r10(surplus * 0.7) - r10(surplus * 0.2)) + ' ليك.'});
+    }
+  }
+  
+  // ─── Bonus from salary ───
+  if (cm.ba > 0) {
+    tips.push({type:'action', text:'مكافأة ' + fmt(cm.ba) + ' نزلت! اقتراح: ' + fmt(r10(cm.ba * 0.7)) + ' لشبكة الأمان + ' + fmt(r10(cm.ba * 0.2)) + ' للبورصة + ' + fmt(cm.ba - r10(cm.ba * 0.7) - r10(cm.ba * 0.2)) + ' ليك.'});
+  }
+  
+  // ─── Daily budget ───
+  if (mI > 0 && daysLeft > 0) {
+    if (dailyBudget < 50) {
+      tips.push({type:'warn', text:'متبقيلك ' + fmt(dailyBudget) + '/يوم لـ ' + daysLeft + ' يوم. الشهر ده ضيق. قلل أي مصروف مش ضروري.'});
+    } else if (dailyBudget > 300) {
+      tips.push({type:'info', text:'متبقيلك ' + fmt(dailyBudget) + '/يوم. لو فاضل فلوس آخر الشهر، حوّلها للادخار.'});
+    }
+  }
+  
+  // ─── Temporary obligations ───
+  plan.obligations.forEach(function(o) {
+    if (o.exp && o.exp > 0) {
+      if (o.exp <= 1) {
+        tips.push({type:'success', text:'"' + o.n + '" خلص! عندك ' + fmt(o.a) + ' إضافية من الشهر الجاي. وجّهها للادخار أو البورصة. عدّل الخطة واشيله.'});
+      } else {
+        tips.push({type:'info', text:'"' + o.n + '" فاضله ' + o.exp + ' شهور ويخلص. هيتحرر ' + fmt(o.a) + '/شهر.'});
+      }
+    }
+  });
+  
+  // ─── Mid-month check ───
+  if (dayOfMonth >= 14 && dayOfMonth <= 17 && mI > 0 && !cm.closed) {
+    tips.push({type:'action', text:'نص الشهر! شيك على رصيد الجاري. لو قليل، قلل الرفاهية باقي الشهر.'});
+  }
+  
+  // ─── End of month reminder ───
+  if (dayOfMonth >= 27 && mI > 0 && !cm.closed) {
+    tips.push({type:'action', text:'قرب آخر الشهر. سجّل كل الأرقام الفعلية واقفل الشهر.'});
+  }
+  
+  // ─── Nothing recorded yet ───
+  if (mI === 0 && dayOfMonth > 3) {
+    tips.push({type:'action', text:'لسه ما سجلت حاجة الشهر ده. روح تاب الشهر وسجّل المرتب والدخل.'});
+  }
+  
+  // Agency salary safety check
+  var safeMax = Math.max(0, plan.clientSafe - P.tb);
+  if ((plan.agencySalary || 0) > safeMax) {
+    tips.push({type:'warn', text:'مرتبك من الوكالة (' + fmt(plan.agencySalary) + ') أعلى من الحد الآمن (' + fmt(safeMax) + '). لو جالك شهر ضعيف، الوكالة مش هتقدر تدفعلك. نزّل المرتب أو ارفع خط الأمان.'});
+  }
+  
+  return tips;
+}
+
+function App() {
+  const [ok, setOk] = useState(false);
+  const [tab, setTab] = useState(0);
+  const [plan, setPlan] = useState(DP);
+  const [tr, setTr] = useState(DT);
+  const [mos, setMos] = useState({});
+  const [sel, setSel] = useState(nk());
+  const [sd, setSd] = useState(false);
+  const [stps, setStps] = useState(false);
+  useEffect(() => {
+    const p = ls('bp'),
+      t = ls('bt'),
+      m = ls('bm');
+    if (p) setPlan(x => ({
+      ...DP,
+      ...p
+    }));
+    if (t) setTr(x => ({
+      ...DT,
+      ...t
+    }));
+    if (m) setMos(m);
+    setOk(true);
+  }, []);
+  useEffect(() => {
+    if (!ok) return;
+    const t = setTimeout(() => {
+      ls('bp', plan);
+      ls('bt', tr);
+      ls('bm', mos);
+      setSd(true);
+      setTimeout(() => setSd(false), 1200);
+    }, 400);
+    return () => clearTimeout(t);
+  }, [plan, tr, mos, ok]);
+  const up = (k, v) => setPlan(x => ({
+    ...x,
+    [k]: v
+  }));
+  const ua = (a, i, f, v) => setPlan(x => {
+    const ar = [...x[a]];
+    ar[i] = {
+      ...ar[i],
+      [f]: v
+    };
+    return {
+      ...x,
+      [a]: ar
+    };
+  });
+  const ut = (k, v) => setTr(x => ({
+    ...x,
+    [k]: v
+  }));
+  const cm = mos[sel] || emptyM(plan);
+  const um = (k, v) => setMos(x => ({
+    ...x,
+    [sel]: {
+      ...cm,
+      [k]: v
+    }
+  }));
+  const P = calcP(plan);
+  const mI = calcMI(cm),
+    mS = cm.sva + cm.ia,
+    mSp = cm.oa + cm.fa + cm.ta + cm.da,
+    mB = mI - mSp - mS;
+  const sM = Object.keys(mos).sort().reverse();
+  const cM = sM.filter(k => mos[k]?.closed);
+  const mInt = r10(tr.eb * 0.16 / 12);
+  const bbg = r10(P.tb * 3);
+  const epd = pc(tr.eb, P.eg);
+  const alerts = [];
+  if (epd < 100) alerts.push({
+    Ic: Icons.shield,
+    text: `شبكة الأمان ${epd}% من الهدف. فاضلك ${fmt(P.eg - tr.eb)} جنيه.`,
+    color: 'var(--blue)',
+    bg: 'var(--blue-bg)'
+  });
+  if (epd >= 100) alerts.push({
+    Ic: Icons.sparkle,
+    text: 'شبكة الأمان اكتملت! وجّه الادخار للاستثمار.',
+    color: 'var(--green)',
+    bg: 'var(--green-bg)'
+  });
+  if (tr.bb < bbg) alerts.push({
+    Ic: Icons.briefcase,
+    text: `buffer الشغل ${fmt(tr.bb)} من ${fmt(bbg)}.`,
+    color: 'var(--purple)',
+    bg: 'var(--purple-bg)'
+  });
+  plan.obligations.forEach(o => {
+    if (o.exp && o.exp <= 3) alerts.push({
+      Ic: Icons.clock,
+      text: `"${o.n}" (${fmt(o.a)}/شهر) هيخلص قريب. وجّه المبلغ ده للادخار أو البورصة.`,
+      color: 'var(--amber)',
+      bg: 'var(--amber-bg)'
+    });
+  });
+  if (mInt > 0) alerts.push({
+    Ic: Icons.dollar,
+    text: `حساب الـ 16% بيولدلك ~${fmt(mInt)} جنيه فوايد الشهر ده.`,
+    color: 'var(--teal)',
+    bg: 'var(--teal-bg)'
+  });
+  const mOps = [];
+  const now = new Date();
+  for (let i = -3; i <= 3; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
+    const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    mOps.push({
+      key: k,
+      label: ml(k)
+    });
+  }
+  const qtrs = {};
+  cM.forEach(k => {
+    const [y, m] = k.split('-');
+    const q = Math.ceil(parseInt(m) / 3);
+    const qk = `${y}-Q${q}`;
+    if (!qtrs[qk]) qtrs[qk] = {
+      label: `${QN[q - 1]} ${y}`,
+      months: []
+    };
+    qtrs[qk].months.push({
+      key: k,
+      data: mos[k]
+    });
+  });
+  if (!ok) return /*#__PURE__*/React.createElement("div", {
+    className: "app",
+    style: {
+      display: 'flex',
+      justifyContent: 'center',
+      alignItems: 'center',
+      minHeight: '60vh',
+      color: 'var(--text3)'
+    }
+  }, "جاري التحميل...");
+  return /*#__PURE__*/React.createElement("div", {
+    className: "app"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "header"
+  }, /*#__PURE__*/React.createElement("h1", null, "ميزانيتي"), /*#__PURE__*/React.createElement("span", {
+    className: `save-badge${sd ? ' on' : ''}`
+  }, syncing ? 'جاري المزامنة...' : sd ? (user ? 'تم الحفظ والمزامنة \u2713' : 'تم الحفظ محلياً \u2713') : (user ? 'متصل' : '\u2014'))),
+    /*#__PURE__*/React.createElement("div", {
+      style: { display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap' }
+    },
+    /*#__PURE__*/React.createElement("button", {
+      onClick: function() {
+        if (user) {
+          FB.signOut().then(function() { setUser(null); FB.uid = null; });
+        } else {
+          FB.signInGoogle().catch(function(e) { console.error('Auth error:', e); alert('فشل تسجيل الدخول. تأكد من إعدادات Firebase.'); });
+        }
+      },
+      style: { padding:'8px 14px', borderRadius:10, border: user ? '1.5px solid var(--border)' : '2px solid var(--text)', background: user ? 'var(--card)' : 'var(--text)', fontSize:12, fontWeight:600, cursor:'pointer', color: user ? 'var(--text2)' : 'var(--bg)', fontFamily:"'Cairo',sans-serif", display:'flex', alignItems:'center', gap:4 }
+    }, user ? (Icons.check({size:13,color:'#2d8a4e'}), " " + (user.displayName || '').split(' ')[0] + " (خروج)") : (Icons.dollar({size:13,color:'var(--bg)'}), " تسجيل دخول Google")),
+    /*#__PURE__*/React.createElement("button", {
+      onClick: function() {
+        var d = JSON.stringify({plan:plan,trackers:tr,months:mos});
+        var b = new Blob([d],{type:'application/json'});
+        var u = URL.createObjectURL(b);
+        var a = document.createElement('a');
+        a.href = u; a.download = 'my-budget-backup.json'; a.click();
+        URL.revokeObjectURL(u);
+      },
+      style: { padding:'8px 14px', borderRadius:10, border:'1.5px solid var(--border)', background:'var(--card)', fontSize:12, fontWeight:600, cursor:'pointer', color:'var(--text2)', fontFamily:"'Cairo',sans-serif" }
+    }, Icons.arrowDown({size:13,color:'var(--text3)'}), " تصدير"),
+    /*#__PURE__*/React.createElement("label", {
+      style: { padding:'8px 14px', borderRadius:10, border:'1.5px solid var(--border)', background:'var(--card)', fontSize:12, fontWeight:600, cursor:'pointer', color:'var(--text2)', fontFamily:"'Cairo',sans-serif", display:'flex', alignItems:'center', gap:4 }
+    }, Icons.plus({size:13,color:'var(--text3)'}), " استيراد",
+    /*#__PURE__*/React.createElement("input", {
+      type: 'file', accept: '.json', style: { display: 'none' },
+      onChange: function(e) {
+        var f = e.target.files[0]; if(!f) return;
+        var r = new FileReader();
+        r.onload = function(ev) {
+          try {
+            var d = JSON.parse(ev.target.result);
+            if(d.plan) setPlan(function(x){return Object.assign({},DP,d.plan);});
+            if(d.trackers) setTr(function(x){return Object.assign({},DT,d.trackers);});
+            if(d.months) setMos(d.months);
+            setSd(true); setTimeout(function(){setSd(false);},2000);
+          } catch(err) { alert('ملف غير صالح'); }
+        };
+        r.readAsText(f);
+      }
+    }))), /*#__PURE__*/React.createElement("div", {
+    className: "desktop-nav",
+    style: { display: 'none', gap: 4, marginBottom: 20, background: 'var(--card2)', borderRadius: 14, padding: 4 }
+  }, [{ic:Icons.dashboard,l:'الرئيسية'},{ic:Icons.file,l:'الخطة'},{ic:Icons.pen,l:'الشهر'},{ic:Icons.trend,l:'السجل'}].map(function(item,i) {
+    return React.createElement('button', {
+      key: i,
+      onClick: function() { setTab(i); },
+      style: {
+        flex: 1, padding: '14px 8px', borderRadius: 12, border: 'none',
+        fontSize: 14, fontWeight: tab===i ? 700 : 400, cursor: 'pointer',
+        background: tab===i ? 'var(--card)' : 'transparent',
+        color: tab===i ? 'var(--text)' : 'var(--text3)',
+        boxShadow: tab===i ? '0 1px 4px rgba(0,0,0,0.06)' : 'none',
+        fontFamily: "'Cairo',sans-serif",
+        display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+        transition: 'all 0.2s'
+      }
+    }, item.ic({ size: 18, sw: tab===i ? 2 : 1.5, color: tab===i ? 'var(--text)' : 'var(--text3)' }), item.l);
+  })), tab === 0 && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "stats",
+    style: {
+      marginBottom: 14
+    }
+  }, /*#__PURE__*/React.createElement(StatCard, {
+    label: "الدخل المخطط",
+    value: fmt(P.ti),
+    className: "sm",
+    style: {
+      background: 'var(--green-bg)'
+    }
+  }), /*#__PURE__*/React.createElement(StatCard, {
+    label: "ادخار + استثمار",
+    value: fmt(P.tsi),
+    sub: `${pc(P.tsi, P.ti)}%`,
+    className: "sm"
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "card bg-green br-green"
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 10
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "sh",
+    style: {
+      margin: 0,
+      color: 'var(--green)'
+    }
+  }, Icons.shield({
+    size: 18
+  }), "شبكة الأمان"), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 12,
+      color: 'var(--green)',
+      fontWeight: 600
+    }
+  }, fmt(tr.eb), " / ", fmt(P.eg))), /*#__PURE__*/React.createElement(ProgressBar, {
+    value: tr.eb,
+    max: P.eg,
+    color: "var(--green)"
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      marginTop: 10,
+      fontSize: 12,
+      color: 'var(--green)'
+    }
+  }, /*#__PURE__*/React.createElement("span", null, "فوايد: ~", fmt(mInt), "/شهر"), /*#__PURE__*/React.createElement("span", null, "فاضل: ", fmt(Math.max(0, P.eg - tr.eb)))), /*#__PURE__*/React.createElement(InpRow, {
+    label: "الرصيد الحالي",
+    icon: Icons.bank,
+    value: tr.eb,
+    onChange: v => ut('eb', v),
+    step: 500,
+    green: true
+  }), tr.eb > 0 && /*#__PURE__*/React.createElement("div", {
+    style: { background: 'var(--card2)', borderRadius: 10, padding: '10px 14px', marginTop: 6, fontSize: 12, color: 'var(--text2)', lineHeight: 1.8 }
+  }, "لو ضفت " + fmt(P.sv) + " الشهر ده، رصيدك المتوقع مع الفايدة: ", /*#__PURE__*/React.createElement("strong", { style: { color: 'var(--text)' } }, fmt(Math.round((tr.eb + P.sv) * (1 + 0.16/12)))), " | بعد سنة من دلوقتي: ", /*#__PURE__*/React.createElement("strong", { style: { color: 'var(--text)' } }, fmt(Math.round(tr.eb * Math.pow(1 + 0.16/365, 365) + P.sv * 12 * ((Math.pow(1 + 0.16/12, 12) - 1) / (0.16/12))))))), /*#__PURE__*/React.createElement("div", {
+    className: "card bg-blue br-blue"
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 6
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "sh",
+    style: {
+      margin: 0,
+      color: 'var(--blue)'
+    }
+  }, Icons.trend({
+    size: 18
+  }), "محفظة البورصة"), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 18,
+      fontWeight: 700,
+      color: 'var(--blue)',
+      direction: 'ltr'
+    }
+  }, fmt(tr.pv))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12,
+      color: 'var(--blue)',
+      marginBottom: 8,
+      opacity: 0.8
+    }
+  }, "إضافة: ", fmt(P.iv), "/شهر | 10 سنين: ~", fmt(Math.round(tr.pv * Math.pow(1.15, 10) + P.iv * 12 * ((Math.pow(1.15, 10) - 1) / 0.15)))), /*#__PURE__*/React.createElement(InpRow, {
+    label: "القيمة الحالية",
+    icon: Icons.trend,
+    value: tr.pv,
+    onChange: v => ut('pv', v),
+    step: 500
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "card bg-purple br-purple"
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 10
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "sh",
+    style: {
+      margin: 0,
+      color: 'var(--purple)'
+    }
+  }, Icons.briefcase({
+    size: 18
+  }), "buffer الشغل"), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 12,
+      color: 'var(--purple)',
+      fontWeight: 600
+    }
+  }, fmt(tr.bb), " / ", fmt(bbg))), /*#__PURE__*/React.createElement(ProgressBar, {
+    value: tr.bb,
+    max: bbg,
+    color: "var(--purple)"
+  }), /*#__PURE__*/React.createElement(InpRow, {
+    label: "الرصيد الحالي",
+    icon: Icons.briefcase,
+    value: tr.bb,
+    onChange: v => ut('bb', v),
+    step: 500
+  })), alerts.length > 0 && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "sh",
+    style: {
+      marginTop: 6
+    }
+  }, Icons.bell({
+    size: 15
+  }), "تنبيهات"), alerts.map((a, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    className: "alert",
+    style: {
+      background: a.bg,
+      color: a.color
+    }
+  }, a.Ic({
+    size: 18,
+    color: a.color
+  }), /*#__PURE__*/React.createElement("span", null, a.text)))), /*#__PURE__*/React.createElement("button", {
+    className: "expand-btn",
+    onClick: () => setStps(!stps)
+  }, /*#__PURE__*/React.createElement("span", null, "الخطوات الشهرية"), stps ? Icons.chevUp({
+    size: 18,
+    color: 'var(--text3)'
+  }) : Icons.chevDown({
+    size: 18,
+    color: 'var(--text3)'
+  })), stps && /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 8
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "card bg-green br-green"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "sh",
+    style: {
+      color: 'var(--green)'
+    }
+  }, Icons.wallet({
+    size: 15
+  }), "أول الشهر (المرتب)"), /*#__PURE__*/React.createElement(Step, {
+    num: "١",
+    color: "var(--green)",
+    text: `حول ${fmt(P.sv)} لحساب الادخار 16%`
+  }), /*#__PURE__*/React.createElement(Step, {
+    num: "٢",
+    color: "var(--green)",
+    text: `حول ${fmt(P.iv)} للبورصة`
+  }), /*#__PURE__*/React.createElement(Step, {
+    num: "٣",
+    color: "var(--green)",
+    text: "تأكد من خصم الأقساط"
+  }), /*#__PURE__*/React.createElement(Step, {
+    num: "٤",
+    color: "var(--green)",
+    text: "سجّل في تاب الشهر"
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "card bg-purple br-purple"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "sh",
+    style: {
+      color: 'var(--purple)'
+    }
+  }, Icons.briefcase({
+    size: 15
+  }), "حساب الشغل"), /*#__PURE__*/React.createElement(Step, {
+    num: "١",
+    color: "var(--purple)",
+    text: "سجّل دخل العملاء والفريلانسرز"
+  }), /*#__PURE__*/React.createElement(Step, {
+    num: "٢",
+    color: "var(--purple)",
+    text: `حول مرتبك ${fmt(P.bt)} من حساب الشغل للشخصي`
+  }), /*#__PURE__*/React.createElement(Step, {
+    num: "٣",
+    color: "var(--purple)",
+    text: "فائض فوق الآمن يروح buffer"
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "card bg-amber br-amber"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "sh",
+    style: {
+      color: 'var(--amber)'
+    }
+  }, Icons.alert({
+    size: 15
+  }), "نص الشهر"), /*#__PURE__*/React.createElement(Step, {
+    num: "١",
+    color: "var(--amber)",
+    text: "الرصيد يكفي؟ لو لا، قلل الرفاهية"
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "card bg-blue br-blue"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "sh",
+    style: {
+      color: 'var(--blue)'
+    }
+  }, Icons.check({
+    size: 15
+  }), "آخر الشهر"), /*#__PURE__*/React.createElement(Step, {
+    num: "١",
+    color: "var(--blue)",
+    text: "سجّل كل الفعلي وحدّث الأرصدة"
+  }), /*#__PURE__*/React.createElement(Step, {
+    num: "٢",
+    color: "var(--blue)",
+    text: "اضغط إغلاق الشهر"
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "card br-red",
+    style: {
+      background: 'var(--red-bg)'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "sh",
+    style: {
+      color: 'var(--red)'
+    }
+  }, Icons.target({
+    size: 15
+  }), "كل 3 شهور"), /*#__PURE__*/React.createElement(Step, {
+    num: "١",
+    color: "var(--red)",
+    text: "افتح السجل وقارن الربع"
+  }), /*#__PURE__*/React.createElement(Step, {
+    num: "٢",
+    color: "var(--red)",
+    text: "عدّل الخطة بناءً على الواقع"
+  })))), tab === 1 && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "card bg-blue",
+    style: {
+      borderRight: 'none',
+      marginBottom: 14,
+      fontSize: 13,
+      color: 'var(--blue)',
+      lineHeight: 1.8
+    }
+  }, /*#__PURE__*/React.createElement("strong", null, "الـ Template:"), " عدّل هنا لما مرتبك يزيد أو قسط يخلص."), /*#__PURE__*/React.createElement("div", {
+    className: "card bg-green br-green"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "sh",
+    style: {
+      color: 'var(--green)'
+    }
+  }, Icons.wallet({
+    size: 15
+  }), "الدخل"), /*#__PURE__*/React.createElement(InpRow, {
+    label: "المرتب الثابت",
+    icon: Icons.card,
+    value: plan.salary,
+    onChange: v => up('salary', v),
+    step: 100
+  }), /*#__PURE__*/React.createElement(InpRow, {
+    label: "مرتبي من الوكالة",
+    icon: Icons.briefcase,
+    value: plan.agencySalary,
+    onChange: v => up('agencySalary', v),
+    step: 100
+  }), /*#__PURE__*/React.createElement("div", {
+    style: { borderTop: '1px solid var(--border)', marginTop: 8, paddingTop: 8 }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: { fontSize: 12, color: 'var(--text3)', marginBottom: 6 }
+  }, "مرجع: خط الأمان"), /*#__PURE__*/React.createElement(InpRow, {
+    label: "خط أمان العملاء (صافي بعد الفريلانسرز)",
+    icon: Icons.shield,
+    value: plan.clientSafe,
+    onChange: v => up('clientSafe', v),
+    step: 100
+  }), /*#__PURE__*/React.createElement("div", {
+    style: { fontSize: 12, color: 'var(--text3)', lineHeight: 1.7, padding: '4px 0' }
+  }, "خط الأمان (" + fmt(plan.clientSafe) + ") - أدوات الشغل (" + fmt(P.tb) + ") = أقصى مرتب آمن: ", /*#__PURE__*/React.createElement("strong", { style: { color: (plan.agencySalary || 0) > Math.max(0, plan.clientSafe - P.tb) ? '#c05050' : 'var(--text)' } }, fmt(Math.max(0, plan.clientSafe - P.tb))), (plan.agencySalary || 0) > Math.max(0, plan.clientSafe - P.tb) ? " ⚠ مرتبك أعلى من الحد الآمن" : " ✓ مرتبك في الحدود")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      borderTop: '1px solid var(--green-l)',
+      marginTop: 8,
+      paddingTop: 10,
+      display: 'flex',
+      justifyContent: 'space-between',
+      fontSize: 15,
+      fontWeight: 700,
+      color: 'var(--green)'
+    }
+  }, /*#__PURE__*/React.createElement("span", null, "الإجمالي"), /*#__PURE__*/React.createElement("span", {
+    style: {
+      direction: 'ltr'
+    }
+  }, fmt(P.ti)))), /*#__PURE__*/React.createElement("div", {
+    className: "card bg-purple br-purple"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "sh",
+    style: {
+      color: 'var(--purple)'
+    }
+  }, Icons.wrench({
+    size: 15
+  }), "أدوات الشغل (", fmt(P.tb), ")"), plan.bizTools.map((t, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    className: "list-item"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "text",
+    value: t.n,
+    onChange: e => ua('bizTools', i, 'n', e.target.value)
+  }), /*#__PURE__*/React.createElement("input", {
+    type: "number",
+    value: t.a,
+    onChange: e => ua('bizTools', i, 'a', Math.max(0, +e.target.value)),
+    step: 10
+  }), /*#__PURE__*/React.createElement("button", {
+    className: "rm",
+    onClick: () => setPlan(x => ({
+      ...x,
+      bizTools: x.bizTools.filter((_, j) => j !== i)
+    }))
+  }, Icons.x({
+    size: 15
+  })))), /*#__PURE__*/React.createElement("button", {
+    className: "add-btn",
+    onClick: () => setPlan(x => ({
+      ...x,
+      bizTools: [...x.bizTools, {
+        n: 'جديد',
+        a: 0
+      }]
+    }))
+  }, Icons.plus({
+    size: 14
+  }), "إضافة أداة")), /*#__PURE__*/React.createElement("div", {
+    className: "card br-red"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "sh",
+    style: {
+      color: 'var(--red)'
+    }
+  }, Icons.receipt({
+    size: 15
+  }), "الالتزامات (", fmt(P.to), ")"), plan.obligations.map((o, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    className: "list-item"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "text",
+    value: o.n,
+    onChange: e => ua('obligations', i, 'n', e.target.value)
+  }), /*#__PURE__*/React.createElement("input", {
+    type: "number",
+    value: o.a,
+    onChange: e => ua('obligations', i, 'a', Math.max(0, +e.target.value)),
+    step: 10
+  }), /*#__PURE__*/React.createElement("button", {
+    className: "rm",
+    onClick: () => setPlan(x => ({
+      ...x,
+      obligations: x.obligations.filter((_, j) => j !== i)
+    }))
+  }, Icons.x({
+    size: 15
+  })))), /*#__PURE__*/React.createElement("button", {
+    className: "add-btn",
+    onClick: () => setPlan(x => ({
+      ...x,
+      obligations: [...x.obligations, {
+        n: 'جديد',
+        a: 0
+      }]
+    }))
+  }, Icons.plus({
+    size: 14
+  }), "إضافة بند")), /*#__PURE__*/React.createElement("div", {
+    className: "card bg-amber br-amber"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "sh",
+    style: {
+      color: 'var(--amber)'
+    }
+  }, Icons.utensils({
+    size: 15
+  }), "ضروريات (", fmt(P.es), ")"), /*#__PURE__*/React.createElement(InpRow, {
+    label: "أكل وبقالة",
+    icon: Icons.utensils,
+    value: plan.food,
+    onChange: v => up('food', v),
+    step: 250
+  }), /*#__PURE__*/React.createElement(InpRow, {
+    label: "مواصلات / بنزين",
+    icon: Icons.fuel,
+    value: plan.transport,
+    onChange: v => up('transport', v),
+    step: 100
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "card br-green"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "sh",
+    style: { color: 'var(--green)' }
+  }, Icons.trend({
+    size: 15
+  }), "الاستثمار الشهري"), /*#__PURE__*/React.createElement(InpRow, {
+    label: "استثمار البورصة",
+    icon: Icons.trend,
+    value: plan.invest,
+    onChange: v => up('invest', v),
+    step: 100
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "card bg-blue"
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: 8,
+      fontSize: 13
+    }
+  }, Icons.percent({
+    size: 15,
+    color: 'var(--blue)'
+  }), "نسبة الادخار"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: 8
+    }
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "range",
+    min: 0,
+    max: 100,
+    step: 5,
+    value: plan.ePct,
+    onChange: e => up('ePct', +e.target.value),
+    style: {
+      width: 100
+    }
+  }), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 15,
+      fontWeight: 700,
+      minWidth: 35
+    }
+  }, plan.ePct, "%"))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      fontSize: 13,
+      fontWeight: 600,
+      marginTop: 10
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: 'var(--green)',
+      display: 'flex',
+      alignItems: 'center',
+      gap: 6
+    }
+  }, Icons.shield({
+    size: 14,
+    color: 'var(--green)'
+  }), fmt(P.sv)), /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: 'var(--purple)',
+      display: 'flex',
+      alignItems: 'center',
+      gap: 6
+    }
+  }, Icons.sparkle({
+    size: 14,
+    color: 'var(--purple)'
+  }), fmt(P.ds)))), /*#__PURE__*/React.createElement("div", {
+    className: "dbar"
+  }, [{
+    a: P.to,
+    c: 'var(--red)'
+  }, {
+    a: P.es,
+    c: 'var(--amber)'
+  }, {
+    a: P.sv,
+    c: 'var(--green)'
+  }, {
+    a: P.ds,
+    c: 'var(--purple)'
+  }].map((s, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    style: {
+      width: `${pc(s.a, P.ti)}%`,
+      background: s.c
+    }
+  }))), /*#__PURE__*/React.createElement("div", {
+    className: "stats"
+  }, /*#__PURE__*/React.createElement(StatCard, {
+    label: "ادخار + استثمار",
+    value: fmt(P.tsi),
+    sub: `${pc(P.tsi, P.ti)}%`,
+    className: "sm"
+  }), /*#__PURE__*/React.createElement(StatCard, {
+    label: "رفاهية",
+    value: fmt(P.ds),
+    sub: `~${fmt(Math.round(P.ds / 30))}/يوم`,
+    className: "sm"
+  }))), tab === 2 && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "mpills"
+  }, mOps.map(mo => /*#__PURE__*/React.createElement("button", {
+    key: mo.key,
+    className: sel === mo.key ? 'active' : '',
+    onClick: () => setSel(mo.key)
+  }, mo.label))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 14
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 18,
+      fontWeight: 700
+    }
+  }, ml(sel)), cm.closed && /*#__PURE__*/React.createElement("span", {
+    style: {
+      background: 'var(--green-bg)',
+      color: 'var(--green)',
+      padding: '5px 14px',
+      borderRadius: 10,
+      fontSize: 12,
+      fontWeight: 600,
+      display: 'flex',
+      alignItems: 'center',
+      gap: 4
+    }
+  }, Icons.check({
+    size: 14,
+    color: 'var(--green)'
+  }), "مغلق")), /*#__PURE__*/React.createElement("div", {
+    className: "card bg-green br-green"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "sh",
+    style: {
+      color: 'var(--green)'
+    }
+  }, Icons.wallet({
+    size: 15
+  }), "الدخل الفعلي"), /*#__PURE__*/React.createElement(InpRow, {
+    label: "المرتب",
+    icon: Icons.card,
+    value: cm.sa,
+    onChange: v => um('sa', v),
+    step: 100,
+    green: true
+  }), /*#__PURE__*/React.createElement(InpRow, {
+    label: "مكافأة / بدلات",
+    icon: Icons.gift,
+    value: cm.ba,
+    onChange: v => um('ba', v),
+    step: 100,
+    green: true
+  }), /*#__PURE__*/React.createElement(InpRow, {
+    label: "إجمالي دخل العملاء",
+    icon: Icons.dollar,
+    value: cm.cg,
+    onChange: v => um('cg', v),
+    step: 500,
+    green: true
+  }), /*#__PURE__*/React.createElement(InpRow, {
+    label: "تكلفة الفريلانسرز",
+    icon: Icons.arrowDown,
+    value: cm.fc,
+    onChange: v => um('fc', v),
+    step: 500,
+    green: true
+  }), /*#__PURE__*/React.createElement(InpRow, {
+    label: "أدوات الشغل",
+    icon: Icons.wrench,
+    value: cm.bta,
+    onChange: v => um('bta', v),
+    step: 100
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      borderTop: '1px solid var(--green-l)',
+      marginTop: 8,
+      paddingTop: 10,
+      display: 'flex',
+      justifyContent: 'space-between',
+      fontSize: 16,
+      fontWeight: 700,
+      color: 'var(--green)'
+    }
+  }, /*#__PURE__*/React.createElement("span", null, "إجمالي الدخل"), /*#__PURE__*/React.createElement("span", {
+    style: {
+      direction: 'ltr'
+    }
+  }, fmt(mI)))), /*#__PURE__*/React.createElement("div", {
+    className: "card br-red"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "sh",
+    style: {
+      color: 'var(--red)'
+    }
+  }, Icons.receipt({
+    size: 15
+  }), "المصروفات"), /*#__PURE__*/React.createElement(InpRow, {
+    label: "الالتزامات",
+    icon: Icons.receipt,
+    value: cm.oa,
+    onChange: v => um('oa', v),
+    step: 100,
+    green: true
+  }), /*#__PURE__*/React.createElement(InpRow, {
+    label: "أكل وبقالة",
+    icon: Icons.utensils,
+    value: cm.fa,
+    onChange: v => um('fa', v),
+    step: 250,
+    green: true
+  }), /*#__PURE__*/React.createElement(InpRow, {
+    label: "مواصلات",
+    icon: Icons.fuel,
+    value: cm.ta,
+    onChange: v => um('ta', v),
+    step: 100,
+    green: true
+  }), /*#__PURE__*/React.createElement(InpRow, {
+    label: "رفاهية وخروجات",
+    icon: Icons.sparkle,
+    value: cm.da,
+    onChange: v => um('da', v),
+    step: 100,
+    green: true
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "card bg-green br-green"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "sh",
+    style: {
+      color: 'var(--green)'
+    }
+  }, Icons.shield({
+    size: 15
+  }), "الادخار والاستثمار"), /*#__PURE__*/React.createElement(InpRow, {
+    label: "شبكة الأمان",
+    icon: Icons.shield,
+    value: cm.sva,
+    onChange: v => um('sva', v),
+    step: 100,
+    green: true
+  }), /*#__PURE__*/React.createElement(InpRow, {
+    label: "بورصة",
+    icon: Icons.trend,
+    value: cm.ia,
+    onChange: v => um('ia', v),
+    step: 100,
+    green: true
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "card"
+  }, /*#__PURE__*/React.createElement("textarea", {
+    value: cm.notes,
+    onChange: e => um('notes', e.target.value),
+    placeholder: "ملاحظات الشهر...",
+    style: {
+      width: '100%',
+      minHeight: 50,
+      border: '1.5px solid var(--border)',
+      borderRadius: 12,
+      padding: '12px 14px',
+      fontSize: 13,
+      resize: 'vertical',
+      outline: 'none',
+      boxSizing: 'border-box'
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "sh",
+    style: {
+      marginTop: 8
+    }
+  }, "مقارنة بالخطة"), /*#__PURE__*/React.createElement("div", {
+    className: "diff",
+    style: {
+      background: 'transparent',
+      fontSize: 10,
+      color: 'var(--text3)',
+      marginBottom: 2
+    }
+  }, /*#__PURE__*/React.createElement("span", null, "البند"), /*#__PURE__*/React.createElement("span", {
+    className: "dv"
+  }, "خطة"), /*#__PURE__*/React.createElement("span", {
+    className: "dv"
+  }, "فعلي"), /*#__PURE__*/React.createElement("span", {
+    className: "dv"
+  }, "فرق")), /*#__PURE__*/React.createElement(DiffRow, {
+    label: "الدخل",
+    planned: P.ti,
+    actual: mI
+  }), /*#__PURE__*/React.createElement(DiffRow, {
+    label: "الالتزامات",
+    planned: P.to,
+    actual: cm.oa,
+    reverse: true
+  }), /*#__PURE__*/React.createElement(DiffRow, {
+    label: "الأكل",
+    planned: r10(plan.food),
+    actual: cm.fa,
+    reverse: true
+  }), /*#__PURE__*/React.createElement(DiffRow, {
+    label: "المواصلات",
+    planned: r10(plan.transport),
+    actual: cm.ta,
+    reverse: true
+  }), /*#__PURE__*/React.createElement(DiffRow, {
+    label: "الادخار",
+    planned: P.sv,
+    actual: cm.sva
+  }), /*#__PURE__*/React.createElement(DiffRow, {
+    label: "الاستثمار",
+    planned: P.iv,
+    actual: cm.ia
+  }), /*#__PURE__*/React.createElement(DiffRow, {
+    label: "الرفاهية",
+    planned: P.ds,
+    actual: cm.da,
+    reverse: true
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "stats",
+    style: {
+      marginTop: 10
+    }
+  }, /*#__PURE__*/React.createElement(StatCard, {
+    label: "ادخار + استثمار",
+    value: fmt(mS),
+    sub: `${pc(mS, mI)}%`,
+    className: "sm"
+  }), /*#__PURE__*/React.createElement(StatCard, {
+    label: "رصيد غير موزع",
+    value: fmt(mB),
+    sub: mB > 0 ? 'حوّله للادخار' : '\u2014',
+    className: "sm"
+  })), /*#__PURE__*/React.createElement("button", {
+    className: "action-btn",
+    onClick: () => um('closed', !cm.closed),
+    style: {
+      background: cm.closed ? 'var(--red-bg)' : 'var(--green)',
+      color: cm.closed ? 'var(--red)' : '#fff'
+    }
+  }, cm.closed ? /*#__PURE__*/React.createElement(React.Fragment, null, Icons.x({
+    size: 16,
+    color: 'var(--red)'
+  }), "إعادة فتح الشهر") : /*#__PURE__*/React.createElement(React.Fragment, null, Icons.check({
+    size: 16,
+    color: '#fff'
+  }), "إغلاق الشهر"))), tab === 3 && /*#__PURE__*/React.createElement(React.Fragment, null, sM.length === 0 ? /*#__PURE__*/React.createElement("div", {
+    className: "card bg-amber",
+    style: {
+      textAlign: 'center',
+      padding: '40px 18px',
+      fontSize: 14,
+      color: 'var(--amber)'
+    }
+  }, "مفيش شهور مسجلة لسه.", /*#__PURE__*/React.createElement("br", null), "روح تاب \"الشهر\" وابدأ سجّل.") : /*#__PURE__*/React.createElement(React.Fragment, null, cM.length > 0 && (() => {
+    const av = fn => Math.round(cM.reduce((s, k) => s + fn(mos[k]), 0) / cM.length);
+    return /*#__PURE__*/React.createElement("div", {
+      className: "stats tri",
+      style: {
+        marginBottom: 16
+      }
+    }, /*#__PURE__*/React.createElement(StatCard, {
+      label: "متوسط الدخل",
+      value: fmt(av(m => calcMI(m))),
+      className: "sm"
+    }), /*#__PURE__*/React.createElement(StatCard, {
+      label: "متوسط الادخار",
+      value: fmt(av(m => m.sva + m.ia)),
+      className: "sm"
+    }), /*#__PURE__*/React.createElement(StatCard, {
+      label: "متوسط الرفاهية",
+      value: fmt(av(m => m.da)),
+      className: "sm"
+    }));
+  })(), (function() {
+    var chartMonths = cM.slice().reverse().slice(-6);
+    if (chartMonths.length < 2) return null;
+    var maxInc = Math.max.apply(null, chartMonths.map(function(k){ return calcMI(mos[k]); }));
+    var barW = Math.floor(100 / chartMonths.length);
+    return React.createElement("div", { style: { marginBottom: 20 } },
+      React.createElement("div", { className: "sh" }, Icons.trend({size:15}), "تطور الدخل والادخار"),
+      React.createElement("div", { style: { display: 'flex', alignItems: 'flex-end', gap: 4, height: 120, padding: '0 4px' } },
+        chartMonths.map(function(k, i) {
+          var m = mos[k];
+          var inc = calcMI(m);
+          var sav = m.sva + m.ia;
+          var incH = maxInc > 0 ? Math.round(inc / maxInc * 100) : 0;
+          var savH = maxInc > 0 ? Math.round(sav / maxInc * 100) : 0;
+          var label = ml(k).split(' ')[0];
+          return React.createElement("div", { key: k, style: { flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 } },
+            React.createElement("div", { style: { fontSize: 10, color: 'var(--text3)', fontWeight: 600 } }, fmt(inc)),
+            React.createElement("div", { style: { width: '100%', display: 'flex', gap: 2, alignItems: 'flex-end', height: 80, justifyContent: 'center' } },
+              React.createElement("div", { style: { width: '40%', height: incH + '%', background: 'var(--text)', borderRadius: '4px 4px 0 0', minHeight: 4, transition: 'height 0.3s' } }),
+              React.createElement("div", { style: { width: '40%', height: savH + '%', background: 'var(--text3)', borderRadius: '4px 4px 0 0', minHeight: sav > 0 ? 4 : 0, transition: 'height 0.3s' } })
+            ),
+            React.createElement("div", { style: { fontSize: 10, color: 'var(--text3)', marginTop: 4 } }, label)
+          );
+        })
+      ),
+      React.createElement("div", { style: { display: 'flex', gap: 16, justifyContent: 'center', marginTop: 8, fontSize: 11, color: 'var(--text3)' } },
+        React.createElement("div", { style: { display: 'flex', alignItems: 'center', gap: 4 } },
+          React.createElement("div", { style: { width: 10, height: 10, borderRadius: 2, background: 'var(--text)' } }), "دخل"),
+        React.createElement("div", { style: { display: 'flex', alignItems: 'center', gap: 4 } },
+          React.createElement("div", { style: { width: 10, height: 10, borderRadius: 2, background: 'var(--text3)' } }), "ادخار")
+      )
+    );
+  })(), Object.keys(qtrs).sort().reverse().map(qk => {
+    const q = qtrs[qk],
+      qI = q.months.reduce((s, m) => s + calcMI(m.data), 0),
+      qS = q.months.reduce((s, m) => s + m.data.sva + m.data.ia, 0);
+    return /*#__PURE__*/React.createElement("div", {
+      key: qk,
+      style: {
+        marginBottom: 18
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "qtr-header"
+    }, /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontSize: 15,
+        fontWeight: 700
+      }
+    }, q.label), /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontSize: 12,
+        color: 'var(--green)',
+        fontWeight: 600,
+        display: 'flex',
+        alignItems: 'center',
+        gap: 4
+      }
+    }, Icons.shield({
+      size: 13,
+      color: 'var(--green)'
+    }), "ادخار: ", fmt(qS))), /*#__PURE__*/React.createElement("div", {
+      className: "qtr-summary"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "qtr-grid"
+    }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+      style: {
+        color: 'var(--text3)',
+        marginBottom: 3
+      }
+    }, "إجمالي الدخل"), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontWeight: 700,
+        color: 'var(--green)'
+      }
+    }, fmt(qI))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+      style: {
+        color: 'var(--text3)',
+        marginBottom: 3
+      }
+    }, "إجمالي الادخار"), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontWeight: 700,
+        color: 'var(--blue)'
+      }
+    }, fmt(qS))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+      style: {
+        color: 'var(--text3)',
+        marginBottom: 3
+      }
+    }, "نسبة الادخار"), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontWeight: 700,
+        color: pc(qS, qI) >= 15 ? 'var(--green)' : 'var(--red)'
+      }
+    }, pc(qS, qI), "%")))), q.months.map(({
+      key,
+      data: m
+    }) => {
+      const inc = calcMI(m),
+        svd = m.sva + m.ia;
+      return /*#__PURE__*/React.createElement("div", {
+        key: key,
+        className: `card ${m.closed ? 'br-green' : 'br-amber'}`
+      }, /*#__PURE__*/React.createElement("div", {
+        style: {
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          marginBottom: 8
+        }
+      }, /*#__PURE__*/React.createElement("span", {
+        style: {
+          fontSize: 14,
+          fontWeight: 700
+        }
+      }, ml(key)), /*#__PURE__*/React.createElement("span", {
+        style: {
+          fontSize: 11,
+          padding: '4px 12px',
+          borderRadius: 8,
+          background: m.closed ? 'var(--green-bg)' : 'var(--amber-bg)',
+          color: m.closed ? 'var(--green)' : 'var(--amber)',
+          fontWeight: 600,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 3
+        }
+      }, m.closed ? /*#__PURE__*/React.createElement(React.Fragment, null, Icons.check({
+        size: 11,
+        color: 'var(--green)'
+      }), "مغلق") : 'مفتوح')), /*#__PURE__*/React.createElement("div", {
+        style: {
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(60px, 1fr))',
+          gap: 6,
+          fontSize: 11
+        }
+      }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+        style: {
+          color: 'var(--text3)'
+        }
+      }, "دخل"), /*#__PURE__*/React.createElement("div", {
+        style: {
+          fontWeight: 600,
+          direction: 'ltr',
+          textAlign: 'right'
+        }
+      }, fmt(inc))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+        style: {
+          color: 'var(--text3)'
+        }
+      }, "ادخار"), /*#__PURE__*/React.createElement("div", {
+        style: {
+          fontWeight: 600,
+          direction: 'ltr',
+          textAlign: 'right',
+          color: 'var(--green)'
+        }
+      }, fmt(svd))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+        style: {
+          color: 'var(--text3)'
+        }
+      }, "رفاهية"), /*#__PURE__*/React.createElement("div", {
+        style: {
+          fontWeight: 600,
+          direction: 'ltr',
+          textAlign: 'right'
+        }
+      }, fmt(m.da))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+        style: {
+          color: 'var(--text3)'
+        }
+      }, "ادخار%"), /*#__PURE__*/React.createElement("div", {
+        style: {
+          fontWeight: 600,
+          color: pc(svd, inc) >= 15 ? 'var(--green)' : 'var(--red)'
+        }
+      }, pc(svd, inc), "%"))), m.ba > 0 && /*#__PURE__*/React.createElement("div", {
+        style: {
+          fontSize: 11,
+          color: 'var(--amber)',
+          marginTop: 6,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 4
+        }
+      }, Icons.gift({
+        size: 12,
+        color: 'var(--amber)'
+      }), "مكافأة: ", fmt(m.ba)), m.notes && /*#__PURE__*/React.createElement("div", {
+        style: {
+          fontSize: 12,
+          color: 'var(--text3)',
+          marginTop: 6,
+          fontStyle: 'italic',
+          lineHeight: 1.6
+        }
+      }, m.notes));
+    }));
+  }), sM.filter(k => !mos[k]?.closed).length > 0 && /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 8
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "sh",
+    style: {
+      color: 'var(--amber)'
+    }
+  }, Icons.clock({
+    size: 15
+  }), "شهور مفتوحة"), sM.filter(k => !mos[k]?.closed).map(key => {
+    const m = mos[key];
+    return /*#__PURE__*/React.createElement("div", {
+      key: key,
+      className: "card br-amber"
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center'
+      }
+    }, /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontSize: 14,
+        fontWeight: 700
+      }
+    }, ml(key)), /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontSize: 13,
+        fontWeight: 600,
+        direction: 'ltr'
+      }
+    }, fmt(calcMI(m)))));
+  })))), /*#__PURE__*/React.createElement("div", {
+    className: "bnav"
+  }, [{
+    Ic: Icons.dashboard,
+    l: 'الرئيسية'
+  }, {
+    Ic: Icons.file,
+    l: 'الخطة'
+  }, {
+    Ic: Icons.pen,
+    l: 'الشهر'
+  }, {
+    Ic: Icons.trend,
+    l: 'السجل'
+  }].map(({
+    Ic,
+    l
+  }, i) => /*#__PURE__*/React.createElement("button", {
+    key: i,
+    className: tab === i ? 'active' : '',
+    onClick: () => setTab(i)
+  }, Ic({
+    size: 20,
+    sw: tab === i ? 2.2 : 1.5,
+    color: tab === i ? 'var(--text)' : 'var(--text3)'
+  }), /*#__PURE__*/React.createElement("span", null, l)))));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.createElement(App, null));
+
+</script>
+</body>
+</html>
